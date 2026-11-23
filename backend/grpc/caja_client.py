@@ -1,10 +1,11 @@
+import os
 import grpc
 
 from contracts.grpc import caja_pb2, caja_pb2_grpc
-
+DESTINO = os.getenv("CAJA_GRPC_DESTINO", "localhost:50051")
 # [IA] Código elaborado con apoyo de ChatGPT y revisado por Domenica Uyunkar.
 class ClienteCaja:
-    def __init__(self, destino: str = "localhost:50051") -> None:
+    def __init__(self, destino: str = DESTINO) -> None:
         self.canal = grpc.insecure_channel(destino)
         self.stub = caja_pb2_grpc.CajaStub(self.canal)
 

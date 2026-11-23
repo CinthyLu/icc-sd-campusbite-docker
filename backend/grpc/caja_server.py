@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import grpc
@@ -5,6 +6,7 @@ import grpc
 from backend.caja.almacen_pagos import almacen_pagos
 from contracts.grpc import caja_pb2, caja_pb2_grpc
 
+PUERTO_GRPC = os.getenv("CAJA_GRPC_PUERTO", "50051")
 
 class ServicioCaja(caja_pb2_grpc.CajaServicer):
     def ConfirmarPago(self, request, context):
@@ -46,11 +48,11 @@ def iniciar_servidor():
         ServicioCaja(),
         servidor,
     )
-
-    puerto = servidor.add_insecure_port("[::]:50051")
+    
+    puerto = servidor.add_insecure_port(f"0.0.0.0:{PUERTO_GRPC}")
     if puerto == 0:
-        raise RuntimeError("No se pudo abrir el puerto gRPC 50051")
+        raise RuntimeError(f"No se pudo abrir el puerto gRPC {PUERTO_GRPC}")
 
     servidor.start()
-    print("Servidor gRPC de Caja escuchando en el puerto 50051")
+    print(f"Servidor gRPC de Caja escuchando en el puerto {PUERTO_GRPC}")
     return servidor
