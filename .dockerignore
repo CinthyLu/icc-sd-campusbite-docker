@@ -1,0 +1,12 @@
+# Hecho con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+docs
+infra
+proxy
+db
