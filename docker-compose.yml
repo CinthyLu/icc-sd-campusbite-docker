@@ -1,0 +1,147 @@
+# Hecho con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho y Doménica Uyunkar
+name: campusbite
+
+services:
+
+  # Doménica Uyunkar
+  kafka:
+    image: apache/kafka:3.8.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 15s
+    networks: [interna]
+
+  kafka-init:
+    image: apache/kafka:3.8.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic pedido.creado --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic pedido.estado --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic pedido.dlq --partitions 1 --replication-factor 1
+    restart: "no"
+    networks: [interna]
+
+  # Cinthya Catalina Ramón Morocho
+  api:
+    build:
+      context: .
+      dockerfile: backend/api_rest/Dockerfile
+    environment:
+      API_PUERTO: ${API_PUERTO}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    deploy:
+      replicas: ${API_REPLICAS}
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [interna]
+
+  notificaciones:
+    build:
+      context: .
+      dockerfile: backend/websockets/Dockerfile
+    environment:
+      PUERTO_NOTIFICACIONES: ${PUERTO_NOTIFICACIONES}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [interna]
+
+  estadisticas:
+    build:
+      context: .
+      dockerfile: backend/estadisticas/Dockerfile
+    environment:
+      PUERTO_ESTADISTICAS: ${PUERTO_ESTADISTICAS}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [interna]
+
+  # Doménica Uyunkar
+  caja:
+    build:
+      context: .
+      dockerfile: backend/caja/Dockerfile
+    command: ["python", "-m", "uvicorn", "backend.caja.main:app", "--host", "0.0.0.0", "--port", "${CAJA_PUERTO}"]
+    environment:
+      CAJA_GRPC_PUERTO: ${CAJA_GRPC_PUERTO}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [interna]
+
+  facturacion:
+    build:
+      context: .
+      dockerfile: backend/facturacion/Dockerfile
+    environment:
+      CAJA_GRPC_DESTINO: caja:${CAJA_GRPC_PUERTO}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      caja:
+        condition: service_started
+    networks: [interna]
+
+  cocina:
+    build:
+      context: .
+      dockerfile: backend/cocina/Dockerfile
+    environment:
+      COCINA_DEMORA_S: ${COCINA_DEMORA_S}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [interna]
+
+  # Cinthya Catalina Ramón Morocho
+  proxy:
+    image: nginx:1.27.3-alpine
+    ports:
+      - "${PROXY_PUERTO}:80"
+    environment:
+      API_PUERTO: ${API_PUERTO}
+      CAJA_PUERTO: ${CAJA_PUERTO}
+      PUERTO_ESTADISTICAS: ${PUERTO_ESTADISTICAS}
+      PUERTO_NOTIFICACIONES: ${PUERTO_NOTIFICACIONES}
+    volumes:
+      - ./proxy/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./backend/websockets/cliente:/usr/share/nginx/html:ro
+    depends_on:
+      - api
+      - notificaciones
+      - caja
+      - estadisticas
+    networks: [publica, interna]
+
+networks:
+  publica:
+  interna:
+    internal: true

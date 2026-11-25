@@ -1,12 +1,13 @@
 # [IA]
 # Revisado por: Carolina Fortmann
-"""Vigila que infra/docker-compose.yml cree los mismos topics que backend/kafka/config.py."""
+"""Vigila que docker-compose.yml cree los mismos topics que backend/kafka/config.py."""
 import re
 from pathlib import Path
 
 from .. import config
 
-COMPOSE = Path(__file__).resolve().parents[3] / "infra" / "docker-compose.yml"
+# Hecho con IA, verificado y comprobado por Doménica Uyunkar
+COMPOSE = Path(__file__).resolve().parents[3] / "docker-compose.yml"
 
 
 def test_compose_crea_los_topics_de_config_con_sus_particiones():
