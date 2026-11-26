@@ -92,14 +92,16 @@ def crear_app(servicio, consumidor=None):
 
 
 def construir_app():
-    repositorio = RepositorioPedidos()
+    # Hecho con IA, verificado y comprobado por Doménica Uyunkar
+    if config.DATABASE_URL:
+        from .persistencia_pg import RegistroIdempotenciaPg, RepositorioPedidosPg
+        repositorio = RepositorioPedidosPg(config.DATABASE_URL)
+        registro = RegistroIdempotenciaPg(config.DATABASE_URL, config.VENCIMIENTO_CLAVE_S)
+    else:
+        repositorio = RepositorioPedidos()
+        registro = RegistroIdempotencia(config.VENCIMIENTO_CLAVE_S)
     productor = EventProducer()
-    servicio = ServicioPedidos(
-        repositorio,
-        RegistroIdempotencia(config.VENCIMIENTO_CLAVE_S),
-        productor,
-        MENU,
-    )
+    servicio = ServicioPedidos(repositorio, registro, productor, MENU)
     consumidor = ConsumidorEstadosApi(repositorio, config.GRUPO_CONSUMIDOR, producer=productor)
     return crear_app(servicio, consumidor)
 
