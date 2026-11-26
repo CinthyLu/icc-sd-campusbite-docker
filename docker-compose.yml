@@ -77,6 +77,12 @@ services:
         condition: service_healthy
       kafka-init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:$${API_PUERTO}/menu', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks: [interna]
 
   notificaciones:
@@ -89,6 +95,12 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; socket.create_connection(('localhost', $${PUERTO_NOTIFICACIONES}), 3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks: [interna]
 
   estadisticas:
@@ -101,6 +113,12 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:$${PUERTO_ESTADISTICAS}/estadisticas', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks: [interna]
 
   # Doménica Uyunkar
@@ -157,10 +175,14 @@ services:
       - ./proxy/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./backend/websockets/cliente:/usr/share/nginx/html:ro
     depends_on:
-      - api
-      - notificaciones
-      - caja
-      - estadisticas
+      api:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
+      caja:
+        condition: service_started
+      estadisticas:
+        condition: service_healthy
     networks: [publica, interna]
 
 networks:

@@ -63,53 +63,30 @@ Comprueba que aparecen `campusbite-api-1` y `campusbite-api-2`, y que `kafka-ini
 
 ## Salida real
 
-Ejecutado el 29 de noviembre de 2026 a las 21:40, después de `docker compose restart proxy`.
+Como el repositorio ya tiene PostgreSQL desde la Fase 5, la API se levantó sin `DATABASE_URL` para volver a tenerla en memoria, como en esta fase:
 
-```
-Fecha: 11/29/2026 21:40:21
-POST /api/pedidos -> 201  X-Upstream: 172.25.0.8:8000  idPedido: 5dc39f3d-0fc7-450e-9338-31d4ab1171f4
-
-GET 1 -> 200  X-Upstream: 172.25.0.8:8000
-GET 2 -> 200  X-Upstream: 172.25.0.8:8000
-GET 3 -> 200  X-Upstream: 172.25.0.8:8000
-GET 4 -> 200  X-Upstream: 172.25.0.8:8000
-GET 5 -> 200  X-Upstream: 172.25.0.8:8000
-GET 6 -> 200  X-Upstream: 172.25.0.8:8000
-GET 7 -> 200  X-Upstream: 172.25.0.8:8000
-GET 8 -> 200  X-Upstream: 172.25.0.8:8000
-GET 9 -> 200  X-Upstream: 172.25.0.8:8000
-GET 10 -> 200  X-Upstream: 172.25.0.8:8000
-
-NAME                          IMAGE                       COMMAND                  SERVICE          CREATED         STATUS                     PORTS
-campusbite-api-1              campusbite-api              "python -m backend.a…"   api              7 minutes ago   Up 6 minutes               8000/tcp
-campusbite-api-2              campusbite-api              "python -m backend.a…"   api              7 minutes ago   Up 6 minutes               8000/tcp
-campusbite-caja-1             campusbite-caja             "python -m uvicorn b…"   caja             7 minutes ago   Up 6 minutes               8001/tcp, 50051/tcp
-campusbite-cocina-1           campusbite-cocina           "python -m backend.c…"   cocina           7 minutes ago   Up 6 minutes               
-campusbite-estadisticas-1     campusbite-estadisticas     "python -m backend.e…"   estadisticas     7 minutes ago   Up 6 minutes               8002/tcp
-campusbite-facturacion-1      campusbite-facturacion      "python -m backend.f…"   facturacion      7 minutes ago   Up 6 minutes               
-campusbite-kafka-1            apache/kafka:3.8.1          "/__cacert_entrypoin…"   kafka            7 minutes ago   Up 7 minutes (healthy)     9092/tcp
-campusbite-kafka-init-1       apache/kafka:3.8.1          "/bin/bash -c 'set -…"   kafka-init       7 minutes ago   Exited (0) 6 minutes ago   
-campusbite-notificaciones-1   campusbite-notificaciones   "python -m backend.w…"   notificaciones   7 minutes ago   Up 6 minutes               8765/tcp
-campusbite-proxy-1            nginx:1.27.3-alpine         "/docker-entrypoint.…"   proxy            7 minutes ago   Up 28 seconds              0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
-
-api-2  | 2026-11-30 02:40:21,722 kafka.api      PAGO/PENDIENTE del pedido 5dc39f3d-0fc7-450e-9338-31d4ab1171f4: DESCONOCIDO
-api-2  | 2026-11-30 02:40:21,731 kafka.api      PREPARACION/EN_PREPARACION del pedido 5dc39f3d-0fc7-450e-9338-31d4ab1171f4: DESCONOCIDO
-api-2  | 2026-11-30 02:40:31,728 kafka.api      PREPARACION/LISTO del pedido 5dc39f3d-0fc7-450e-9338-31d4ab1171f4: DESCONOCIDO
-api-1  | 2026-11-30 02:40:21,714 kafka.producer publicado en pedido.creado [p2 o0] key=5dc39f3d-0fc7-450e-9338-31d4ab1171f4
-api-1  | 2026-11-30 02:40:21,715 api.servicio   Pedido 5dc39f3d-0fc7-450e-9338-31d4ab1171f4 creado con clave evidencia-1-20261129214021
-api-1  | INFO:     172.25.0.10:60756 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60760 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60762 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60772 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60776 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60788 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60796 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60800 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60808 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
-api-1  | INFO:     172.25.0.10:60814 - "GET /pedidos/5dc39f3d-0fc7-450e-9338-31d4ab1171f4 HTTP/1.0" 200 OK
+```powershell
+docker compose -f docker-compose.yml -f ..\sin-db.yml up -d --wait
+docker compose restart proxy
 ```
 
-En esta ejecución Nginx mandó el `POST` y los diez `GET` a la misma réplica (`172.25.0.8`, `api-1`), por eso todos respondieron `200`. El problema aparece en los registros: el evento del pedido cayó en la partición 2 de Kafka, que la tiene `api-2`. `api-2` no tiene el pedido en su memoria y marcó los tres cambios de estado (`PAGO/PENDIENTE`, `PREPARACION/EN_PREPARACION` y `PREPARACION/LISTO`) como `DESCONOCIDO`. `api-1`, que sí tiene el pedido, nunca recibió esos eventos, así que para ella el pedido sigue en `RECIBIDO` aunque Cocina ya lo terminó.
+Por eso `db` aparece en la lista de contenedores, aunque la API no la usa.
+
+**Creación y consultas.** El `POST` y los diez `GET` llegaron a la misma réplica (`172.25.0.5`) y todos respondieron `200`.
+
+![POST y GET por el proxy](../../evidencias/FASE%204/Fase4_01_get.png)
+
+**Contenedores y registros.** `api-2` creó el pedido y publicó el evento en la partición 1 de Kafka. Esa partición la lee `api-1`, que no tiene el pedido y marcó los tres cambios de estado como `DESCONOCIDO`.
+
+![docker compose ps y registros](../../evidencias/FASE%204/Fase4_02_ps_logs.png)
+
+**Cada réplica por separado.** Al preguntar directamente a cada contenedor por el mismo pedido, `api-2` responde `200` y `api-1` responde `404`.
+
+![api-2 responde 200](../../evidencias/FASE%204/Fase4_03_api2.png)
+
+![api-1 responde 404](../../evidencias/FASE%204/Fase4_04_api1.png)
+
+En resumen, el pedido existe solo en la memoria de `api-2`. Si Nginx manda un `GET` a `api-1`, el estudiante recibe `404`. Y como los eventos de Cocina y Caja los recibió `api-1`, para `api-2` el pedido se queda en `RECIBIDO` aunque Cocina ya lo terminó.
 
 ## Interpretación
 
