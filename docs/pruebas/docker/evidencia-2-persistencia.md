@@ -47,3 +47,25 @@ La incorporación de PostgreSQL permite centralizar el almacenamiento de pedidos
 La persistencia definitiva debe comprobarse mediante la consulta del mismo pedido después de eliminar y recrear los contenedores, conservando los volúmenes de Docker.
 
 Se mantiene como limitación el almacenamiento en memoria del servicio de Caja, aspecto que será documentado en el ADR-006.
+
+
+### Resultado final de la prueba de persistencia
+
+Durante las pruebas de integración se realizaron cuatro solicitudes POST utilizando la misma clave de idempotencia. Se obtuvo una respuesta HTTP 201 y tres respuestas HTTP 200, todas asociadas al pedido `fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3`.
+
+Las solicitudes fueron distribuidas entre las réplicas de la API REST con direcciones internas 172.20.0.10 y 172.20.0.8. Ambas réplicas permitieron consultar el mismo pedido, obteniendo respuestas HTTP 200.
+
+Posteriormente, se realizó el pago mediante tarjeta por un valor de $2.50, se verificó la facturación y se completó la entrega del pedido.
+
+Se ejecutó el comando `docker compose down` para eliminar los contenedores sin eliminar los volúmenes persistentes. A continuación, se levantó nuevamente la infraestructura mediante `docker compose up -d`.
+
+La consulta posterior devolvió el mismo identificador de pedido y los siguientes estados:
+
+| Atributo | Antes | Después |
+|---|---|---|
+| Preparación | LISTO | LISTO |
+| Pago | PAGADO | PAGADO |
+| Facturación | FACTURADO | FACTURADO |
+| Entregado | true | true |
+
+Los resultados demuestran que la incorporación de PostgreSQL permite mantener la consistencia entre las réplicas de la API REST y conservar los pedidos independientemente del ciclo de vida de los contenedores.
