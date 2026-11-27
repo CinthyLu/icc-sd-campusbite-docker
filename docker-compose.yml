@@ -28,6 +28,7 @@ services:
       timeout: 10s
       retries: 12
       start_period: 15s
+    restart: unless-stopped
     networks: [interna]
 
   kafka-init:
@@ -59,6 +60,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
     networks: [interna]
 
   # Cinthya Catalina Ramón Morocho
@@ -83,6 +85,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
     networks: [interna]
 
   notificaciones:
@@ -101,6 +104,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
     networks: [interna]
 
   estadisticas:
@@ -119,6 +123,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
     networks: [interna]
 
   # Doménica Uyunkar
@@ -128,11 +133,19 @@ services:
       dockerfile: backend/caja/Dockerfile
     command: ["python", "-m", "uvicorn", "backend.caja.main:app", "--host", "0.0.0.0", "--port", "${CAJA_PUERTO}"]
     environment:
+      CAJA_PUERTO: ${CAJA_PUERTO}
       CAJA_GRPC_PUERTO: ${CAJA_GRPC_PUERTO}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:$${CAJA_PUERTO}/openapi.json', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
     networks: [interna]
 
   facturacion:
@@ -146,7 +159,8 @@ services:
       kafka-init:
         condition: service_completed_successfully
       caja:
-        condition: service_started
+        condition: service_healthy
+    restart: unless-stopped
     networks: [interna]
 
   cocina:
@@ -159,6 +173,7 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+    restart: unless-stopped
     networks: [interna]
 
   # Cinthya Catalina Ramón Morocho
@@ -180,9 +195,10 @@ services:
       notificaciones:
         condition: service_healthy
       caja:
-        condition: service_started
+        condition: service_healthy
       estadisticas:
         condition: service_healthy
+    restart: unless-stopped
     networks: [publica, interna]
 
 networks:
