@@ -14,3 +14,11 @@ Los archivos hechos con apoyo de IA llevan al inicio la marca `Hecho con IA, ver
 - **Asistencia recibida:** Explicación de las clases de persistencia, comandos de Docker Compose, consultas SQL y solicitudes HTTP para evaluar la idempotencia y consistencia entre réplicas.
 - **Validación:** Ejecución de los comandos en el entorno local y recopilación de capturas de pantalla como evidencia.
 - **Incidencias:** Se presentó un error de sintaxis en PowerShell al introducir un resultado JSON como comando. Se identificó que no correspondía a un fallo de la aplicación ni de PostgreSQL.
+## Fase 6 — Healthchecks y recuperación automática
+
+- **Responsable:** Doménica Uyunkar.
+- **Herramienta utilizada:** ChatGPT.
+- **Propósito:** Apoyo en la configuración y validación de los mecanismos de disponibilidad y recuperación automática.
+- **Asistencia recibida:** Explicación de las políticas de reinicio, configuración del healthcheck de Caja y comandos para simular la finalización de los procesos de Cocina y API REST.
+- **Validación:** Se comprobó que los contadores de reinicio de Cocina y API aumentaron de 0 a 1 y que los servicios se recuperaron correctamente.
+- **Incidencias:** Inicialmente, Cocina no tenía una política de reinicio configurada. Se incorporó `restart: unless-stopped` y se verificó su funcionamiento mediante pruebas locales.

@@ -65,3 +65,47 @@ Que desde la computadora solo respondiera el puerto del proxy, y que desde dentr
 ## Resultado de la prueba hecha al preparar la fase
 
 Al preparar esta fase se hizo la misma prueba y salió así: desde fuera, los puertos 5432, 8000, 8001, 8002, 8765, 9092 y 50051 estaban cerrados, y solo el 8080 estaba abierto. Desde el proxy, `wget http://api:8000/menu` devolvió el menú, y desde la API se pudo abrir una conexión a `db:5432`. La evidencia que se entrega es la que obtengan en su computadora.
+
+## Validación de healthchecks y políticas de reinicio automático
+
+**Responsable:** Doménica Uyunkar.
+
+### Healthcheck del servicio de Caja
+
+Se incorporó una comprobación de disponibilidad mediante una solicitud HTTP al endpoint `/openapi.json`, configurando un intervalo de 10 segundos, un tiempo máximo de espera de 5 segundos y cinco reintentos.
+
+Mediante el comando `docker inspect` se verificó que el servicio de Caja alcanzó el estado `healthy`. Asimismo, se configuraron las dependencias de Facturación y del proxy Nginx para esperar a que Caja se encuentre saludable antes de iniciar.
+
+![Validación de healthchecks](../../evidencias/FASE%206/fase6_05_healthchecks.png)
+
+### Recuperación automática del servicio de Cocina
+
+Se configuró la política `restart: unless-stopped` y se simuló la finalización del proceso principal del contenedor mediante el comando:
+
+```bash
+docker exec campusbite-cocina-1 python -c "import os, signal; os.kill(1, signal.SIGINT)"
+```
+
+Antes de ejecutar la prueba, el contador de reinicios era 0. Posteriormente, se comprobó que el contenedor regresó al estado `Up` y que el contador aumentó a 1, demostrando su recuperación automática.
+
+![Reinicio automático de Cocina](../../evidencias/FASE%206/fase6_06_reinicio_cocina.png)
+
+### Recuperación automática de una réplica de la API REST
+
+Se simuló la finalización del proceso principal de la primera réplica de la API REST mediante el envío de la señal SIGINT.
+
+El contador de reinicios aumentó de 0 a 1. Después de la recuperación, ambas réplicas presentaron el estado `healthy`, comprobando la capacidad de recuperación del servicio.
+
+![Reinicio automático de la API](../../evidencias/FASE%206/fase6_07_reinicio_api.png)
+
+### Detención manual del servicio de Cocina
+
+Se ejecutó el comando `docker kill campusbite-cocina-1`, obteniendo inicialmente el estado `Exited (137)`.
+
+Esta prueba permitió diferenciar la finalización del proceso interno de una detención solicitada explícitamente mediante Docker.
+
+### Conclusión
+
+Los resultados obtenidos permiten comprobar el funcionamiento de los mecanismos de disponibilidad y recuperación automática incorporados en Docker Compose. Las políticas de reinicio contribuyen a mejorar la tolerancia a fallos, mientras que los healthchecks permiten comprobar la disponibilidad de los servicios antes de iniciar sus dependientes.
+
+Durante estas pruebas no se eliminaron los volúmenes persistentes de PostgreSQL ni de Kafka.
