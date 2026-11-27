@@ -2,23 +2,13 @@
 
 Los archivos hechos con apoyo de IA llevan al inicio la marca `Hecho con IA, verificado y comprobado por` y el nombre de quien lo revisó.
 
+Las fechas identificadas como commits corresponden a las registradas en el historial de GitHub.
+
 | # | Integrante y fecha | Herramienta | Consulta | Respuesta (resumen) | Acción del equipo | Validación |
 |---|---|---|---|---|---|---|
-| 1 | Cinthya Catalina Ramón Morocho / 28-nov-2026 | Claude (Anthropic) | Con base en la guía de la práctica, el material de clase y la documentación de la Práctica 02, elaborar un plan que divida la práctica en fases y reparta las responsabilidades entre las dos integrantes (texto de la consulta redactado en formato formal a partir de la conversación original) | Propuso nueve fases, el reparto de tareas según lo que cada una hizo en la Práctica 02, un cronograma y la lista de entregables | | |
-
-## Fase 5 — Base de datos y persistencia
-
-- **Responsable:** Doménica Uyunkar.
-- **Herramienta utilizada:** ChatGPT.
-- **Propósito:** Apoyo en la implementación y validación de PostgreSQL, configuración de volúmenes persistentes y ejecución de pruebas de integración.
-- **Asistencia recibida:** Explicación de las clases de persistencia, comandos de Docker Compose, consultas SQL y solicitudes HTTP para evaluar la idempotencia y consistencia entre réplicas.
-- **Validación:** Ejecución de los comandos en el entorno local y recopilación de capturas de pantalla como evidencia.
-- **Incidencias:** Se presentó un error de sintaxis en PowerShell al introducir un resultado JSON como comando. Se identificó que no correspondía a un fallo de la aplicación ni de PostgreSQL.
-## Fase 6 — Healthchecks y recuperación automática
-
-- **Responsable:** Doménica Uyunkar.
-- **Herramienta utilizada:** ChatGPT.
-- **Propósito:** Apoyo en la configuración y validación de los mecanismos de disponibilidad y recuperación automática.
-- **Asistencia recibida:** Explicación de las políticas de reinicio, configuración del healthcheck de Caja y comandos para simular la finalización de los procesos de Cocina y API REST.
-- **Validación:** Se comprobó que los contadores de reinicio de Cocina y API aumentaron de 0 a 1 y que los servicios se recuperaron correctamente.
-- **Incidencias:** Inicialmente, Cocina no tenía una política de reinicio configurada. Se incorporó `restart: unless-stopped` y se verificó su funcionamiento mediante pruebas locales.
+| 1 | Cinthya Catalina Ramón Morocho / 28-nov-2026 | Claude (Anthropic) | Con base en la guía de la práctica, el material de clase y la documentación de la Práctica 02, elaborar un plan que divida la práctica en fases y reparta las responsabilidades entre las dos integrantes (texto de la consulta redactado en formato formal a partir de la conversación original). | Propuso nueve fases, el reparto de tareas según lo que cada una hizo en la Práctica 02, un cronograma y la lista de entregables. | | |
+| 3 | Doménica Uyunkar / Commit: 23-nov-2026 | ChatGPT (OpenAI) | Configurar los puertos y destinos gRPC mediante variables de entorno. | Incorporación de `CAJA_GRPC_PUERTO` y `CAJA_GRPC_DESTINO` con valores predeterminados. | Se modificaron el cliente y servidor gRPC y se realizaron pruebas de integración. | 62 pruebas aprobadas, siete subpruebas aprobadas y comunicación comprobada mediante los puertos 50051 y 50052. |
+| 6 | Doménica Uyunkar / 23, 24 y 29-nov-2026 | ChatGPT (OpenAI) | Revisar los Dockerfiles de Caja, Facturación y Cocina. | Uso de una imagen base fija, instalación de dependencias por capas y ejecución con un usuario sin privilegios root. | Se construyeron las tres imágenes y se verificó la reutilización de capas. | Construcción correcta de las imágenes, ejecución con el usuario `app` y reutilización de la caché de dependencias. |
+| 7 | Doménica Uyunkar / 24-nov-2026 | ChatGPT (OpenAI) | Integrar los servicios mediante Docker Compose. | Explicación de la configuración de servicios, redes internas, Kafka y comandos de validación. | Se integraron los servicios y se realizaron pruebas de comunicación interna y del flujo de pedidos. | 62 pruebas aprobadas. Comunicación gRPC, procesamiento del pago y facturación comprobados. Se identificó la inconsistencia del almacenamiento en memoria entre réplicas. |
+| 9 | Doménica Uyunkar / 25-nov-2026 | ChatGPT (OpenAI) | Implementar y validar la persistencia compartida mediante PostgreSQL. | Explicación de los repositorios de persistencia, claves de idempotencia, volúmenes y comandos para realizar pruebas HTTP y SQL. | Se integró PostgreSQL, se configuraron los volúmenes persistentes y se realizaron pruebas de idempotencia y consistencia entre réplicas. | Se obtuvieron respuestas HTTP 201, 200, 200 y 200. El pedido conservó sus estados después de recrear los contenedores. Se identificó y corrigió un error de sintaxis en PowerShell. |
+| 11 | Doménica Uyunkar /27-nov-2026 | ChatGPT (OpenAI) | Configurar el healthcheck de Caja y comprobar la recuperación automática de los servicios. | Explicación de las políticas de reinicio, configuración de healthchecks y comandos para simular la finalización de los procesos de Cocina y API REST. | Se configuró `restart: unless-stopped`, el healthcheck de Caja y las dependencias correspondientes. Se realizaron pruebas de reinicio automático y detención manual. | Caja alcanzó el estado `healthy`. Los contadores de reinicio de Cocina y API aumentaron de 0 a 1. Cocina fue restaurada correctamente después de su detención manual. |

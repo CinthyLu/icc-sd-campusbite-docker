@@ -1,5 +1,4 @@
-
-# Hecho con IA,  verificado por Domenica Uyunkar
+# Hecho con IA, verificado y comprobado por Doménica Uyunkar
 FROM python:3.14.0-slim
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

@@ -1,3 +1,11 @@
+# Evidencia 2: los pedidos sobreviven a bajar y volver a levantar el sistema
+
+> Redactado con IA, verificado y comprobado por Doménica Uyunkar.
+
+**Requisito de la guía:** "que los datos persisten después de bajar y volver a levantar el sistema".
+
+**Escenarios de calidad relacionados:** 1 (disponibilidad) y 2 (confiabilidad e idempotencia).
+
 ### Implementación y validación de PostgreSQL
 
 Durante la fase 5 se incorporó PostgreSQL como mecanismo de almacenamiento compartido para las réplicas de la API REST del sistema CampusBite.
@@ -44,8 +52,6 @@ Se ejecutó una solicitud al servicio de Caja para comprobar la integración del
 
 La incorporación de PostgreSQL permite centralizar el almacenamiento de pedidos y claves de idempotencia, solucionando a nivel de diseño la limitación del almacenamiento independiente en memoria de cada réplica.
 
-La persistencia definitiva debe comprobarse mediante la consulta del mismo pedido después de eliminar y recrear los contenedores, conservando los volúmenes de Docker.
-
 Se mantiene como limitación el almacenamiento en memoria del servicio de Caja, aspecto que será documentado en el ADR-006.
 
 
@@ -69,3 +75,20 @@ La consulta posterior devolvió el mismo identificador de pedido y los siguiente
 | Entregado | true | true |
 
 Los resultados demuestran que la incorporación de PostgreSQL permite mantener la consistencia entre las réplicas de la API REST y conservar los pedidos independientemente del ciclo de vida de los contenedores.
+
+## Registros complementarios de las pruebas
+
+Como respaldo de las pruebas realizadas, se conservaron las salidas de la terminal de PowerShell y el identificador del pedido utilizado durante la validación de la idempotencia, consistencia entre réplicas y persistencia de los pedidos.
+
+El registro de ejecución fue depurado para conservar los comandos y resultados correspondientes a la fase 5, omitiendo información del equipo y comandos de fases posteriores.
+
+- [Identificador del pedido utilizado](../../evidencias/FASE%205/id_pedido.txt).
+- [Registro de resultados de la fase 5](../../evidencias/FASE%205/resultados_fase5.txt).
+
+## Alcance y limitaciones de la prueba
+
+Se comprobó la persistencia del pedido en PostgreSQL después de eliminar y recrear los contenedores, conservando los volúmenes de Docker.
+
+El almacenamiento de los cobros del servicio de Caja permanece en memoria, lo que constituye una limitación de la arquitectura que será analizada en el ADR-006.
+
+La consulta independiente de Caja y Estadísticas después del reinicio, la comprobación directa del número de registros de idempotencia y la contraprueba mediante la eliminación de volúmenes no forman parte de los resultados verificados en esta ejecución.
