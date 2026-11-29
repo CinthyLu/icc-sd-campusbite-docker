@@ -170,6 +170,8 @@ services:
     environment:
       COCINA_DEMORA_S: ${COCINA_DEMORA_S}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    deploy:
+      replicas: ${COCINA_REPLICAS}
     depends_on:
       kafka-init:
         condition: service_completed_successfully
