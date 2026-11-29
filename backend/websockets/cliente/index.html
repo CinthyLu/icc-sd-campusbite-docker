@@ -97,6 +97,7 @@
 // (bitácora #4) 127.0.0.1 y no localhost: en Windows localhost puede ir a IPv6 (::1) y la API
 // escucha solo en IPv4 (0.0.0.0), así que la conexión sería rechazada.
 const params = new URLSearchParams(location.search);
+// Hecho con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho
 const origenLocal = location.protocol === "file:";
 const protocoloWs = location.protocol === "https:" ? "wss:" : "ws:";
 const API = params.get("api") || (origenLocal ? "http://127.0.0.1:8000" : `${location.origin}/api`);
