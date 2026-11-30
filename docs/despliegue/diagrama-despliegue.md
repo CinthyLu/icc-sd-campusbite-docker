@@ -66,4 +66,4 @@ flowchart LR
 | cocina | 3 | `COCINA_REPLICAS` en `.env` |
 | Los demás | 1 | — |
 
-El porqué está en el ADR-008.
+El porqué está en el ADR-008D.

@@ -14,7 +14,7 @@ Se revisa el día de la entrega, en el repositorio ya clonado en una carpeta nue
 | `.env.example` sin claves reales | Raíz | [ ] |
 | README con el comando de arranque | `README.md`, sección "Cómo ejecutar" | [ ] |
 | Diagrama de despliegue | `docs/despliegue/diagrama-despliegue.md` y `.png` | [ ] |
-| Tres ADR nuevos en estado Aceptado | `docs/adr/ADR-006`, `007` y `008` | [ ] |
+| Tres ADR nuevos en estado Aceptado | `docs/adr/ADR-006D`, `ADR-007D` y `ADR-008D` | [ ] |
 | Evidencia 1: API escalada en memoria | `docs/pruebas/docker/evidencia-1-...` con capturas o salida real | [ ] |
 | Evidencia 2: persistencia | `docs/pruebas/docker/evidencia-2-...` con capturas o salida real | [ ] |
 | Evidencia 3: servicios internos | `docs/pruebas/docker/evidencia-3-...` con capturas o salida real | [ ] |
@@ -33,6 +33,6 @@ docker compose down -v
 docker compose up -d --build --wait            # todo healthy
 ```
 
-- [ ] Ningún archivo dice "Propuesto" en `docs/adr/ADR-00[6-8]*.md`.
+- [ ] Ningún archivo dice "Propuesto" en `docs/adr/ADR-00[6-8]D*.md`.
 - [ ] Cada LEEME de fase tiene las dos casillas de verificación con fecha (estos archivos no van al repositorio).
 - [ ] El enlace del repositorio está subido en AVAC antes del lunes 30 a las 12:00.

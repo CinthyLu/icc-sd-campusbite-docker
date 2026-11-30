@@ -1,4 +1,4 @@
-# ADR-008: Qué servicios se replican
+# ADR-008D: Qué servicios se replican
 
 > Redactado con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho.
 
@@ -38,7 +38,7 @@ Dos cosas deciden si un servicio se puede replicar:
 
 ## Justificación
 
-- **API:** desde el ADR-006 su estado está en PostgreSQL, así que cualquier réplica atiende cualquier petición. Dos réplicas además dan disponibilidad: si se cae una, el proxy usa la otra.
+- **API:** desde el ADR-006D su estado está en PostgreSQL, así que cualquier réplica atiende cualquier petición. Dos réplicas además dan disponibilidad: si se cae una, el proxy usa la otra.
 - **Cocina:** no guarda estado, y cada réplica toma una partición. Como la clave del evento es el `idPedido`, todos los eventos de un pedido los procesa la misma réplica y el orden se mantiene.
 - **Los demás:** guardan estado en memoria o necesitan ver todos los eventos. Replicarlos da respuestas distintas según qué copia conteste.
 

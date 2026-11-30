@@ -70,7 +70,7 @@ docker compose up -d --build --wait
 | Caja | `http://localhost:8080/caja/pagos/{idPedido}` |
 | Estadísticas | `http://localhost:8080/estadisticas` |
 
-Es el único puerto abierto. Kafka, PostgreSQL y los servicios solo se alcanzan dentro de la red de Docker (ADR-007).
+Es el único puerto abierto. Kafka, PostgreSQL y los servicios solo se alcanzan dentro de la red de Docker (ADR-007D).
 
 Comandos útiles:
 

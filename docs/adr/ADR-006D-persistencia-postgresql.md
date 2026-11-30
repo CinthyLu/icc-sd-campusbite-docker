@@ -1,4 +1,4 @@
-# ADR-006: Guardar los pedidos en PostgreSQL
+# ADR-006D: Guardar los pedidos en PostgreSQL
 
 > Redactado con IA, verificado y comprobado por Doménica Uyunkar.
 
@@ -54,7 +54,7 @@ Kafka también recibió un volumen (`kafka-datos`) para que los eventos y los of
 
 - Los pedidos sobreviven a `down` y `up` (Evidencia 2).
 - Cuatro `POST` con la misma clave dejan una sola fila, aunque los atiendan réplicas distintas.
-- La API se puede escalar (ADR-008).
+- La API se puede escalar (ADR-008D).
 
 ### Negativas y riesgos
 

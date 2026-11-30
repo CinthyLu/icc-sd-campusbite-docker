@@ -52,7 +52,7 @@ Se ejecutó una solicitud al servicio de Caja para comprobar la integración del
 
 La incorporación de PostgreSQL permite centralizar el almacenamiento de pedidos y claves de idempotencia, solucionando a nivel de diseño la limitación del almacenamiento independiente en memoria de cada réplica.
 
-Se mantiene como limitación el almacenamiento en memoria del servicio de Caja, aspecto que será documentado en el ADR-006.
+Se mantiene como limitación el almacenamiento en memoria del servicio de Caja, aspecto que será documentado en el ADR-006D.
 
 
 ### Resultado final de la prueba de persistencia
@@ -89,6 +89,6 @@ El registro de ejecución fue depurado para conservar los comandos y resultados 
 
 Se comprobó la persistencia del pedido en PostgreSQL después de eliminar y recrear los contenedores, conservando los volúmenes de Docker.
 
-El almacenamiento de los cobros del servicio de Caja permanece en memoria, lo que constituye una limitación de la arquitectura que será analizada en el ADR-006.
+El almacenamiento de los cobros del servicio de Caja permanece en memoria, lo que constituye una limitación de la arquitectura que será analizada en el ADR-006D.
 
 La consulta independiente de Caja y Estadísticas después del reinicio, la comprobación directa del número de registros de idempotencia y la contraprueba mediante la eliminación de volúmenes no forman parte de los resultados verificados en esta ejecución.

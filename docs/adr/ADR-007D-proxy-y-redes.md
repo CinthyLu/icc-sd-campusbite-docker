@@ -1,4 +1,4 @@
-# ADR-007: Un solo punto de entrada con Nginx y una red interna
+# ADR-007D: Un solo punto de entrada con Nginx y una red interna
 
 > Redactado con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho.
 

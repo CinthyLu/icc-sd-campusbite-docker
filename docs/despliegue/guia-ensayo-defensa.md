@@ -33,7 +33,7 @@ Se probaron al preparar la fase; los de puerto y réplicas se vuelven a probar e
 
 Después de cada cambio en `.env` hay que devolverlo como estaba y volver a ejecutar `docker compose up -d`.
 
-Si se escala Notificaciones, Caja o Estadísticas después de que el proxy arrancó, hay que hacer `docker compose restart proxy` para que las vea. Y conviene explicar por qué no deberían escalarse (ADR-008).
+Si se escala Notificaciones, Caja o Estadísticas después de que el proxy arrancó, hay que hacer `docker compose restart proxy` para que las vea. Y conviene explicar por qué no deberían escalarse (ADR-008D).
 
 ## 3. Preguntas probables
 
