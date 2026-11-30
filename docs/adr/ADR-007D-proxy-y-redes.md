@@ -2,7 +2,7 @@
 
 > Redactado con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho.
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-11-29
 - **Responsable:** Cinthya Catalina Ramón Morocho
 - **Escenarios de calidad relacionados:** 6 (interoperabilidad) y 1 (disponibilidad)

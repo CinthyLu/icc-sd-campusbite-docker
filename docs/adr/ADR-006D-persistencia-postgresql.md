@@ -2,7 +2,7 @@
 
 > Redactado con IA, verificado y comprobado por Doménica Uyunkar.
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-11-29
 - **Responsable:** Doménica Uyunkar
 - **Escenarios de calidad relacionados:** 2 (idempotencia) y 4 (rendimiento, porque permite tener varias réplicas de la API)
