@@ -104,6 +104,12 @@ Se ejecutó el comando `docker kill campusbite-cocina-1`, obteniendo inicialment
 
 Esta prueba permitió diferenciar la finalización del proceso interno de una detención solicitada explícitamente mediante Docker.
 
+Posteriormente, se restauró el servicio de Cocina mediante el comando `docker compose up -d cocina`.
+
+Al consultar nuevamente el estado de los contenedores mediante `docker compose ps -a`, se verificó que Cocina regresó al estado `Up`, mientras que los demás servicios permanecieron en funcionamiento.
+
+![Restauración del servicio de Cocina](../../evidencias/FASE%206/fase6_09_cocina_restaurada.png)
+
 ### Conclusión
 
 Los resultados obtenidos permiten comprobar el funcionamiento de los mecanismos de disponibilidad y recuperación automática incorporados en Docker Compose. Las políticas de reinicio contribuyen a mejorar la tolerancia a fallos, mientras que los healthchecks permiten comprobar la disponibilidad de los servicios antes de iniciar sus dependientes.

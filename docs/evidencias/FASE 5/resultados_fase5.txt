@@ -1,0 +1,134 @@
+﻿FASE 5 — Evidencia 2: persistencia de pedidos en PostgreSQL
+Registro depurado de las pruebas de integración de CampusBite.
+Inicio registrado por PowerShell: 2026-11-29 22:43:19 (hora local del equipo).
+Se conservaron los comandos y resultados pertinentes; se omitieron los datos del equipo, las rutas locales, los comandos posteriores y una consulta repetida. Las marcas UTC de las respuestas se mantienen sin cambios.
+
+1. Creación del pedido e idempotencia
+$body = '{"idEstudiante":"0102030405","items":[{"idProducto":"SAN-01","cantidad":1}]}'
+$clave = "evidencia-2-" + [guid]::NewGuid().ToString()
+1..4 | ForEach-Object {
+    $r = Invoke-WebRequest -UseBasicParsing `
+        -Method Post `
+        -Uri "http://localhost:8080/api/pedidos" `
+        -Headers @{"Idempotency-Key"=$clave} `
+        -ContentType "application/json" `
+        -Body $body
+
+    $id = ($r.Content | ConvertFrom-Json).idPedido
+
+    Write-Host "Solicitud $_ - HTTP $($r.StatusCode) - Pedido: $id - Replica: $($r.Headers['X-Upstream'])"
+}
+Solicitud 1 - HTTP 201 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Replica: 172.20.0.10:8000
+Solicitud 2 - HTTP 200 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Replica: 172.20.0.8:8000
+Solicitud 3 - HTTP 200 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Replica: 172.20.0.10:8000
+Solicitud 4 - HTTP 200 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Replica: 172.20.0.8:8000
+
+$id
+fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3
+$clave
+evidencia-2-c6549887-b698-4eac-9f23-f98c686fba40
+
+2. Consultas a las dos réplicas
+Start-Sleep -Seconds 15
+1..4 | ForEach-Object {
+    $r = Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:8080/api/pedidos/$id"
+    $p = $r.Content | ConvertFrom-Json
+
+    Write-Host "HTTP $($r.StatusCode) - Replica: $($r.Headers['X-Upstream']) - Pedido: $($p.idPedido) - Estado: $($p.estadoPreparacion)"
+}
+HTTP 200 - Replica: 172.20.0.10:8000 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Estado: LISTO
+HTTP 200 - Replica: 172.20.0.8:8000 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Estado: LISTO
+HTTP 200 - Replica: 172.20.0.10:8000 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Estado: LISTO
+HTTP 200 - Replica: 172.20.0.8:8000 - Pedido: fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3 - Estado: LISTO
+
+3. Pago y facturación
+Invoke-RestMethod -Method Post `
+    -Uri "http://localhost:8080/caja/pagos/$id" `
+    -ContentType "application/json" `
+    -Body '{"metodo":"TARJETA"}' | ConvertTo-Json -Depth 10
+{
+    "idPedido":  "fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3",
+    "estado":  "PAGADO",
+    "monto":  250,
+    "metodo":  "TARJETA",
+    "idConfirmacion":  "PAG-493CA419457A",
+    "fechaPago":  "2026-11-30T03:46:33Z"
+}
+Start-Sleep -Seconds 10
+Invoke-RestMethod -Uri "http://localhost:8080/api/pedidos/$id" | ConvertTo-Json -Depth 10
+{
+    "idPedido":  "fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3",
+    "idEstudiante":  "0102030405",
+    "items":  [
+                  {
+                      "idProducto":  "SAN-01",
+                      "nombre":  "Sanduche de pollo",
+                      "cantidad":  1,
+                      "precioUnitario":  250,
+                      "subtotal":  250
+                  }
+              ],
+    "total":  250,
+    "estadoPreparacion":  "LISTO",
+    "estadoPago":  "PAGADO",
+    "estadoFacturacion":  "FACTURADO",
+    "entregado":  false,
+    "fechaCreacion":  "2026-11-30T03:43:26Z"
+}
+
+Incidencia de ejecución: se pegó dos veces un fragmento JSON de ejemplo como comando en PowerShell y se obtuvo UnexpectedToken. La consulta HTTP posterior devolvió nuevamente LISTO, PAGADO y FACTURADO, con entregado=false. No se trató de un error de PostgreSQL.
+
+4. Entrega del pedido antes de recrear los contenedores
+Invoke-RestMethod -Method Patch -Uri "http://localhost:8080/api/pedidos/$id/entregar" | ConvertTo-Json -Depth 10
+{
+    "idPedido":  "fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3",
+    "idEstudiante":  "0102030405",
+    "items":  [
+                  {
+                      "idProducto":  "SAN-01",
+                      "nombre":  "Sanduche de pollo",
+                      "cantidad":  1,
+                      "precioUnitario":  250,
+                      "subtotal":  250
+                  }
+              ],
+    "total":  250,
+    "estadoPreparacion":  "LISTO",
+    "estadoPago":  "PAGADO",
+    "estadoFacturacion":  "FACTURADO",
+    "entregado":  true,
+    "fechaCreacion":  "2026-11-30T03:43:26Z"
+}
+
+5. Recreación de los contenedores conservando los volúmenes
+docker compose down
+
+docker compose up -d
+
+docker compose ps -a
+
+Invoke-RestMethod -Uri "http://localhost:8080/api/pedidos/$id" | ConvertTo-Json -Depth 10
+{
+    "idPedido":  "fa9f7aa3-5c37-48b6-aba2-23f6734ac5a3",
+    "idEstudiante":  "0102030405",
+    "items":  [
+                  {
+                      "idProducto":  "SAN-01",
+                      "nombre":  "Sanduche de pollo",
+                      "cantidad":  1,
+                      "precioUnitario":  250,
+                      "subtotal":  250
+                  }
+              ],
+    "total":  250,
+    "estadoPreparacion":  "LISTO",
+    "estadoPago":  "PAGADO",
+    "estadoFacturacion":  "FACTURADO",
+    "entregado":  true,
+    "fechaCreacion":  "2026-11-30T03:43:26Z"
+}
+
+Nota: la transcripción no capturó la salida de los comandos Docker Compose, pero sí registró los comandos y la consulta posterior al mismo pedido.
+
+Resultado observado: una respuesta HTTP 201 y tres HTTP 200 para la misma clave de idempotencia; cuatro consultas HTTP 200 repartidas entre dos réplicas. Después de docker compose down (sin -v) y docker compose up -d, el mismo pedido conservó LISTO, PAGADO, FACTURADO y entregado=true.
+Alcance: este registro no incluye una contraprueba con eliminación de volúmenes ni consultas posteriores a Caja y Estadísticas.
