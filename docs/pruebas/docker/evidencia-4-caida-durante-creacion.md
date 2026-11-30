@@ -133,7 +133,7 @@ docker inspect -f "{{.RestartCount}}" campusbite-cocina-1
 
 ## Resultado obtenido
 
-Los cinco experimentos se hicieron con tres réplicas de Cocina, además de las dos de la API ([Fase7_01_cocinas.txt](../../evidencias/FASE%207/Fase7_01_cocinas.txt)).
+Los cinco experimentos se hicieron con tres réplicas de Cocina, además de las dos de la API ([Captura complementaria de tres Cocinas](../../evidencias/FASE%207/fase7_01_tres_replicas_cocina.png)).
 
 **A. Réplica de la API**
 
@@ -206,7 +206,7 @@ campusbite-cocina-2   campusbite-cocina   "python -m backend.c…"   cocina    3
 campusbite-cocina-3   campusbite-cocina   "python -m backend.c…"   cocina    3 minutes ago   Up 2 minutes   
 ```
 
-Salida completa: [Fase7_05_expD.txt](../../evidencias/FASE%207/Fase7_05_expD.txt)
+Captura complementaria de Domenica: [Reinicio de Cocina](../../evidencias/FASE%207/fase7_09_experimento_D_reinicio.png)
 
 **E. Notificaciones**
 
@@ -253,3 +253,88 @@ La página vuelve a "conectado" con el mismo pedido, y el registro conserva las 
 - **C.** Es el escenario 1 de la Práctica 02 y se cumple igual dentro de Docker: la API espera hasta 5 segundos la confirmación de Kafka, responde `503` y deja la clave como `LIBERADA`. El cliente puede reintentar con la misma `Idempotency-Key` sin duplicar el pedido. Por eso hay pocos `503`: cada uno tarda 5 segundos.
 - **D.** Cocina vuelve sola. Por diseño, Kafka recuerda hasta dónde confirmó el grupo `cocina` (el offset). Cocina lo confirma después de procesar cada pedido, así que uno sin confirmar se vuelve a leer.
 - **E.** La página ya tenía en la Práctica 02 un reintento cada pocos segundos al cerrarse la conexión, y al reconectarse vuelve a suscribirse y pide el estado con un `GET`. Lo nuevo es que ahora el servidor también vuelve solo, como muestra la salida. La reconexión de la página se comprueba mirándola (paso 3 del procedimiento).
+
+## Validación experimental complementaria
+
+**Responsable:** Doménica Uyunkar.
+
+Se repitieron los experimentos de disponibilidad y recuperación
+en un segundo entorno de ejecución, obteniendo las siguientes
+evidencias complementarias.
+
+### Configuración de tres réplicas de Cocina
+
+![Tres réplicas de Cocina](../../evidencias/FASE%207/fase7_01_tres_replicas_cocina.png)
+
+![Validación del script de carga](../../evidencias/FASE%207/fase7_02_script_carga.png)
+
+### Experimento A. API REST
+
+Se obtuvieron 20 respuestas HTTP 201 y se comprobó que el
+contador de reinicios de la primera réplica aumentó de 0 a 1.
+No se registró la hora exacta de la caída para acreditar
+su coincidencia temporal con la carga.
+
+![Creación de pedidos](../../evidencias/FASE%207/fase7_03_experimento_A_pedidos.png)
+
+![Recuperación de API](../../evidencias/FASE%207/fase7_04_experimento_A_recuperacion.png)
+
+### Experimento B. PostgreSQL
+
+Se obtuvieron 5 respuestas HTTP 201 y 25 respuestas HTTP 500.
+Después de recuperar PostgreSQL, cinco solicitudes adicionales
+devolvieron HTTP 201.
+
+![Caída de PostgreSQL](../../evidencias/FASE%207/fase7_05_experimento_B_postgresql.png)
+
+![Recuperación de PostgreSQL](../../evidencias/FASE%207/fase7_06_experimento_B_recuperacion.png)
+
+### Experimento C. Kafka
+
+Se ejecutaron 30 solicitudes, obteniendo 26 respuestas HTTP 201
+y cuatro respuestas HTTP 503.
+
+Las cuatro claves de idempotencia correspondientes a las
+solicitudes fallidas quedaron en estado LIBERADA y las 26
+restantes en estado COMPLETADA.
+
+Después de recuperar Kafka se crearon cinco pedidos adicionales
+correctamente. No se realizó un reintento con la misma clave liberada.
+
+![Caída de Kafka](../../evidencias/FASE%207/fase7_07_experimento_C_kafka.png)
+
+![Recuperación de Kafka](../../evidencias/FASE%207/fase7_07b_kafka_recuperado.png)
+
+![Pedidos posteriores a la recuperación](../../evidencias/FASE%207/fase7_07c_pedidos_recuperados.png)
+
+![Claves de idempotencia](../../evidencias/FASE%207/fase7_08_claves_idempotencia.png)
+
+### Experimento D. Cocina
+
+Se provocó la caída de la primera réplica mientras se
+creaban 20 pedidos. El contador de reinicios aumentó de 0 a 1
+y los 20 pedidos alcanzaron el estado LISTO.
+
+![Reinicio automático de Cocina](../../evidencias/FASE%207/fase7_09_experimento_D_reinicio.png)
+
+![Validación del estado de los pedidos](../../evidencias/FASE%207/fase7_10b_estados_preparacion.png)
+
+### Experimento E. Notificaciones
+
+Se comprobó la conexión, desconexión y posterior reconexión
+del cliente WebSocket. Esta ejecución complementa la prueba
+de reinicio automático realizada por Cinthya.
+
+![WebSocket conectado](../../evidencias/FASE%207/fase7_11_websocket_conectado.png)
+
+![WebSocket desconectado](../../evidencias/FASE%207/fase7_12_websocket_desconectado.png)
+
+![WebSocket reconectado](../../evidencias/FASE%207/fase7_13_websocket_reconectado.png)
+
+### Validación final
+
+Se ejecutaron las pruebas automáticas del proyecto,
+obteniendo 62 pruebas aprobadas, siete subpruebas aprobadas
+y una advertencia en 5.63 segundos.
+
+![Pruebas automáticas](../../evidencias/FASE%207/fase7_21_pruebas_automaticas.png)

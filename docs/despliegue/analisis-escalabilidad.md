@@ -1,6 +1,6 @@
 # Análisis de escalabilidad por servicio
 
-> Redactado con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho.
+> Hecho con IA, verificado y comprobado por Cinthya Catalina Ramón Morocho y Doménica Uyunkar.
 
 La guía pide justificar qué servicios se pueden escalar y cuáles no. Para cada uno se revisaron tres cosas: si guarda estado en memoria, cómo lee de Kafka y cómo llega el tráfico desde el proxy.
 
@@ -54,3 +54,61 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 - **Estadísticas ×2:** con 6 pedidos creados, `GET /estadisticas` respondió unas veces `pedidosRecibidos: 2` y otras `6`.
 
 Un detalle del proxy: Nginx busca las IP de `notificaciones`, `caja` y `estadisticas` al arrancar. Si se escalan después, hay que reiniciar el proxy (`docker compose restart proxy`) para que vea las réplicas nuevas.
+## Validación complementaria de escalabilidad
+
+**Responsable:** Doménica Uyunkar.
+
+### Distribución de particiones de Kafka
+
+Se comprobaron tres consumidores diferentes del grupo cocina,
+cada uno con una partición asignada y LAG igual a cero.
+
+| Partición | Offset actual | Offset final | LAG |
+|---|---:|---:|---:|
+| 0 | 32 | 32 | 0 |
+| 1 | 39 | 39 | 0 |
+| 2 | 41 | 41 | 0 |
+
+![Distribución de particiones](../evidencias/FASE%207/fase7_14_particiones_cocina.png)
+
+### Procesamiento de nueve pedidos
+
+Se crearon nueve pedidos, obteniendo nueve respuestas HTTP 201.
+Las tres réplicas de Cocina participaron en el procesamiento.
+
+La consulta final confirmó los nueve pedidos en estado LISTO.
+No se midió el tiempo exacto de finalización ni una carga
+equivalente con una sola réplica.
+
+![Creación de nueve pedidos](../evidencias/FASE%207/fase7_15_nueve_pedidos.png)
+
+![Procesamiento distribuido](../evidencias/FASE%207/fase7_16_procesamiento_tres_cocinas.png)
+
+![Estados de preparación](../evidencias/FASE%207/fase7_17_estados_pedidos.png)
+
+### Escalabilidad de Notificaciones
+
+Se desplegaron temporalmente dos réplicas saludables.
+Posteriormente se restauró una sola instancia.
+No se cuantificó la pérdida de avisos en esta ejecución.
+
+![Dos réplicas de Notificaciones](../evidencias/FASE%207/fase7_18_notificaciones_escaladas.png)
+
+### Escalabilidad de Estadísticas
+
+Se realizaron diez consultas mediante Nginx con dos réplicas
+de Estadísticas. Las respuestas alternaron entre 41 y 112
+pedidos recibidos, comprobando la inconsistencia del estado
+almacenado en memoria.
+
+![Inconsistencia de Estadísticas](../evidencias/FASE%207/fase7_19_estadisticas_escaladas.png)
+
+### Configuración final
+
+Se restauró una sola réplica de Notificaciones y Estadísticas,
+manteniendo dos réplicas de API y tres de Cocina.
+
+El despliegue final presentó 13 contenedores, incluyendo
+kafka-init finalizado correctamente.
+
+![Configuración final](../evidencias/FASE%207/fase7_20_configuracion_final.png)
