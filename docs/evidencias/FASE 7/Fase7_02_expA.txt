@@ -1,0 +1,31 @@
+== carga (crear_pedidos.ps1 -Cantidad 20 -Etiqueta expA) ==
+10:40:21    1  201
+10:40:22    2  201
+10:40:23    3  201
+10:40:23    4  201
+10:40:24    5  201
+10:40:24    6  201
+10:40:25    7  201
+10:40:26    8  201
+10:40:26    9  201
+10:40:27   10  201
+10:40:27   11  201
+10:40:28   12  201
+10:40:29   13  201
+10:40:29   14  201
+10:40:30   15  201
+10:40:31   16  201
+10:40:32   17  201
+10:40:33   18  201
+10:40:33   19  201
+10:40:34   20  201
+
+201: 20
+
+== caída ==
+> docker exec campusbite-api-1 python -c "import os, signal; os.kill(1, signal.SIGINT)"   (10:40:24)
+
+== después ==
+> Start-Sleep 15   (10:40:34)
+> docker inspect -f "{{.RestartCount}} {{.State.Health.Status}}" campusbite-api-1   (10:40:49)
+1 healthy

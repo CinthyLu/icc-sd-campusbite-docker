@@ -1,0 +1,105 @@
+== carga (crear_pedidos.ps1 -Cantidad 40 -Etiqueta expC) ==
+10:41:33    1  201
+10:41:34    2  201
+10:41:34    3  201
+10:41:35    4  201
+10:41:36    5  201
+10:41:41    6  503
+10:41:47    7  503
+10:41:52    8  503
+10:41:53    9  201
+10:41:55   10  201
+10:41:55   11  201
+10:41:56   12  201
+10:41:56   13  201
+10:41:57   14  201
+10:41:58   15  201
+10:41:58   16  201
+10:41:59   17  201
+10:41:59   18  201
+10:42:00   19  201
+10:42:01   20  201
+10:42:01   21  201
+10:42:02   22  201
+10:42:02   23  201
+10:42:03   24  201
+10:42:03   25  201
+10:42:04   26  201
+10:42:05   27  201
+10:42:05   28  201
+10:42:06   29  201
+10:42:06   30  201
+10:42:07   31  201
+10:42:07   32  201
+10:42:08   33  201
+10:42:09   34  201
+10:42:09   35  201
+10:42:10   36  201
+10:42:10   37  201
+10:42:11   38  201
+10:42:11   39  201
+10:42:12   40  201
+
+201: 37
+503: 3
+
+== caída ==
+> docker compose stop kafka   (10:41:36)
+ Container campusbite-kafka-1  Stopping
+ Container campusbite-kafka-1  Stopped
+> Start-Sleep 8   (10:41:37)
+> docker compose start kafka   (10:41:45)
+ Container campusbite-kafka-1  Starting
+ Container campusbite-kafka-1  Started
+
+== espera hasta que kafka esté healthy ==
+> docker compose ps kafka   (10:42:13)
+NAME                 IMAGE                COMMAND                  SERVICE   CREATED         STATUS                    PORTS
+campusbite-kafka-1   apache/kafka:3.8.1   "/__cacert_entrypoin…"   kafka     3 minutes ago   Up 27 seconds (healthy)   9092/tcp
+
+== después ==
+> docker compose exec -T db psql -U campusbite -d campusbite -c "select clave, estado from claves_idempotencia where clave like 'expC-%' order by creada;"   (10:42:13)
+  clave  |   estado   
+---------+------------
+ expC-1  | COMPLETADA
+ expC-2  | COMPLETADA
+ expC-3  | COMPLETADA
+ expC-4  | COMPLETADA
+ expC-5  | COMPLETADA
+ expC-6  | LIBERADA
+ expC-7  | LIBERADA
+ expC-8  | LIBERADA
+ expC-9  | COMPLETADA
+ expC-10 | COMPLETADA
+ expC-11 | COMPLETADA
+ expC-12 | COMPLETADA
+ expC-13 | COMPLETADA
+ expC-14 | COMPLETADA
+ expC-15 | COMPLETADA
+ expC-16 | COMPLETADA
+ expC-17 | COMPLETADA
+ expC-18 | COMPLETADA
+ expC-19 | COMPLETADA
+ expC-20 | COMPLETADA
+ expC-21 | COMPLETADA
+ expC-22 | COMPLETADA
+ expC-23 | COMPLETADA
+ expC-24 | COMPLETADA
+ expC-25 | COMPLETADA
+ expC-26 | COMPLETADA
+ expC-27 | COMPLETADA
+ expC-28 | COMPLETADA
+ expC-29 | COMPLETADA
+ expC-30 | COMPLETADA
+ expC-31 | COMPLETADA
+ expC-32 | COMPLETADA
+ expC-33 | COMPLETADA
+ expC-34 | COMPLETADA
+ expC-35 | COMPLETADA
+ expC-36 | COMPLETADA
+ expC-37 | COMPLETADA
+ expC-38 | COMPLETADA
+ expC-39 | COMPLETADA
+ expC-40 | COMPLETADA
+(40 rows)
+

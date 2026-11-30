@@ -1,0 +1,70 @@
+== caída ==
+> docker exec campusbite-notificaciones-1 python -c "import os, signal; os.kill(1, signal.SIGINT)"   (10:42:50)
+> Start-Sleep 10   (10:42:50)
+> docker inspect -f "{{.RestartCount}} {{.State.Health.Status}}" campusbite-notificaciones-1   (10:43:00)
+1 healthy
+> docker compose logs --since 1m notificaciones   (10:43:01)
+notificaciones-1  | 2026-11-30 15:42:01,114 notificaciones         sin clientes para c394ced7: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:01,121 notificaciones         sin clientes para 71eb757c: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:04,086 notificaciones         sin clientes para afe81c2d: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,094 notificaciones         sin clientes para 7d3629d4: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,101 notificaciones         sin clientes para 1d0699da: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,107 notificaciones         sin clientes para 1379d8a4: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,118 notificaciones         sin clientes para 0f233212: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,125 notificaciones         sin clientes para 56ab5bae: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,131 notificaciones         sin clientes para e2e1d115: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,137 notificaciones         sin clientes para a198c008: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,143 notificaciones         sin clientes para 6ad6e56c: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,150 notificaciones         sin clientes para aca9b86f: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,155 notificaciones         sin clientes para 26137824: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,161 notificaciones         sin clientes para add53105: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,167 notificaciones         sin clientes para 020bdbbe: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,174 notificaciones         sin clientes para c58c2579: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,180 notificaciones         sin clientes para 7fd66d54: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,187 notificaciones         sin clientes para 49bf7b83: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,193 notificaciones         sin clientes para b4d8458d: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:04,458 notificaciones         sin clientes para c89a198f: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:05,032 notificaciones         sin clientes para 7c73db69: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:05,618 notificaciones         sin clientes para 2f3eef55: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:06,177 notificaciones         sin clientes para 466c33a6: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:06,749 notificaciones         sin clientes para 61bb2bfa: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:07,307 notificaciones         sin clientes para d795e1b7: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:07,875 notificaciones         sin clientes para ae233ed4: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:08,441 notificaciones         sin clientes para c1ddfb58: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:09,032 notificaciones         sin clientes para 497e729b: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:09,609 notificaciones         sin clientes para 78955bfa: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:09,868 notificaciones         sin clientes para 59753b56: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:09,874 notificaciones         sin clientes para ae23d487: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:10,172 notificaciones         sin clientes para 58086ba7: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:10,443 notificaciones         sin clientes para 3ee9b83a: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:10,450 notificaciones         sin clientes para c503325a: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:10,744 notificaciones         sin clientes para e3dc8f33: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:11,121 notificaciones         sin clientes para 71eb757c: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:11,143 notificaciones         sin clientes para d53a315a: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:11,302 notificaciones         sin clientes para 79d51205: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:11,919 notificaciones         sin clientes para 003e421c: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:12,556 notificaciones         sin clientes para 74efd915: PAGO/PENDIENTE descartado
+notificaciones-1  | 2026-11-30 15:42:19,875 notificaciones         sin clientes para ae23d487: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:19,881 notificaciones         sin clientes para 6cee6ae9: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:20,466 notificaciones         sin clientes para c503325a: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:20,485 notificaciones         sin clientes para 90b1dc4f: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:21,146 notificaciones         sin clientes para d53a315a: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:21,152 notificaciones         sin clientes para 7fdc1375: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:29,893 notificaciones         sin clientes para 6cee6ae9: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:30,478 notificaciones         sin clientes para 90b1dc4f: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:30,484 notificaciones         sin clientes para 9ce1278d: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:31,159 notificaciones         sin clientes para 7fdc1375: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:31,164 notificaciones         sin clientes para abc6dad4: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:40,480 notificaciones         sin clientes para 9ce1278d: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:40,486 notificaciones         sin clientes para ae0d4189: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:41,162 notificaciones         sin clientes para abc6dad4: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:41,168 notificaciones         sin clientes para f8c710ca: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:50,487 notificaciones         sin clientes para ae0d4189: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:42:50,492 notificaciones         sin clientes para 684fe5cc: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:42:50,732 notificaciones         servidor detenido
+notificaciones-1  | 2026-11-30 15:42:51,687 notificaciones         servidor WebSocket en ws://localhost:8765 (consumiendo pedido.estado de Kafka)
+notificaciones-1  | 2026-11-30 15:43:00,555 notificaciones         sin clientes para f8c710ca: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:43:00,561 notificaciones         sin clientes para 4a41c070: PREPARACION/EN_PREPARACION descartado
+notificaciones-1  | 2026-11-30 15:43:00,564 notificaciones         sin clientes para 684fe5cc: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:43:01,181 notificaciones         sin clientes para 4a41c070: PREPARACION/LISTO descartado
+notificaciones-1  | 2026-11-30 15:43:01,187 notificaciones         sin clientes para 83923c69: PREPARACION/EN_PREPARACION descartado
